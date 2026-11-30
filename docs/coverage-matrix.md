@@ -1,36 +1,43 @@
 # Coverage matrix
 
-Generated against the route manifest (`EXPECTED_MODULE_COUNT = 138`, 13 categories).
+Manifest: **138 modules / 13 categories** (`npm run check:manifest`).
 
-Legend:
-- **Visual**: `screenshot-matched` | `documentation-matched` | `approximate`
-- **Ops**: `tested` | `unavailable` | `unverified` | `future`
+Floci under test: **2.6.0** (`floci/floci:latest`).
 
-| Module | Route | Parent | Screens | Visual | Verified ops | Notes |
-| --- | --- | --- | --- | --- | --- | --- |
-| S3 | `/console/s3/buckets` | — | Bucket list, objects, upload, create | documentation-matched | ListBuckets, CreateBucket, ListObjectsV2, PutObject (unverified until Floci runs) | Adapter in `server/adapters/s3.js`; path-style; no public AWS fallback |
-| S3 Vectors | `/console/s3/vector-buckets` | s3 | Vector buckets, indexes | approximate | unverified | Nested under S3 nav |
-| S3 Tables | `/console/s3/table-buckets` | s3 | Table buckets, namespaces | approximate | unverified | Nested under S3 nav |
-| Athena | `/console/athena/query-editor` | — | SQL editor shell | documentation-matched | unverified | Distinct editor layout |
-| Step Functions | `/console/states/state-machines` | — | Graph placeholder | documentation-matched | unverified | Distinct graph layout |
-| EMR on EKS | `/console/emr/on-eks/virtual-clusters` | — | Virtual clusters | approximate | future | Gated; discoverable |
-| *(remaining 132 modules)* | see `src/data/modules.generated.ts` | varies | scaffolded IA | approximate | unverified | Generic workspace + service nav where defined |
+## Live create → list (adapter)
+
+Run: `FLOCI_ENDPOINT_URL=http://localhost:4566 npm run server` then `npm run test:services`.
+
+| Service | Create | List | Visual | Notes |
+| --- | --- | --- | --- | --- |
+| s3 | tested | tested | documentation-matched | Dedicated object browser + upload |
+| sqs | tested | tested | approximate | Dynamic form UI |
+| sns | tested | tested | approximate | Dynamic form UI |
+| dynamodb | tested | tested | approximate | Partition/sort key form |
+| iam | tested | tested | approximate | Create user |
+| ssm | tested | tested | approximate | Parameter Store |
+| secretsmanager | tested | tested | approximate | Secret string form |
+| kms | tested | tested | approximate | Key + optional alias |
+| logs | tested | tested | approximate | Log groups |
+| events | tested | tested | approximate | Event buses |
+| ecr | tested | tested | approximate | Repositories |
+| stepfunctions | tested | tested | documentation-matched | Graph shell + live list/create |
+| route53 | tested | tested | approximate | Hosted zones |
+| acm | tested | tested | approximate | Request certificate |
+| ses | tested | tested | approximate | Verify email identity |
+| kinesis | tested | tested | approximate | Streams |
+| ecs | tested | tested | approximate | Clusters |
+| cognito | tested | tested | approximate | User pools |
+| lambda | tested | tested | approximate | Zip via JSZip |
+| cloudformation | tested | tested | approximate | Stack from template |
+| efs / ec2 / rds / scheduler / service-quotas | cataloged | partial | approximate | Handlers present; Docker-backed ops need socket |
+| Remaining modules | unavailable adapter | discoverable | approximate | Scaffolded workspace + availability message |
+
+Latest results: `docs/service-test-results.json` (20/20 passed on last run).
 
 ## Asset substitutions
 
-| Asset | Needed | Substitution |
-| --- | --- | --- |
-| AWS home wordmark | official SVG | Placeholder wordmark in `Icons.tsx` |
-| Service artwork | console / Architecture icons | Labeled category-color tiles (`iconManifest.ts`) |
-| Amazon Ember | font files | Open Sans / Arial fallback |
-
-## Runtime
-
-| Check | Status |
+| Asset | Substitution |
 | --- | --- |
-| Manifest count 138 / 13 | Pass (`npm run check:manifest`) |
-| Direct URL per module | Pass (catch-all `/console/*` + manifest) |
-| Global search | Pass (`searchModules`) |
-| Service directory | Pass (`/console/services`) |
-| Floci write → refresh → read (S3) | Blocked until Floci is running on this machine |
-| Stop Floci → visible error, no AWS redirect | Adapter returns `UNREACHABLE`; SDK endpoint forced to `FLOCI_ENDPOINT_URL` |
+| AWS wordmark | Placeholder SVG in `Icons.tsx` |
+| Service icons | Category-color tiles (`iconManifest.ts`) |

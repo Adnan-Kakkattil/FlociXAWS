@@ -9,7 +9,48 @@ import { findModuleByPath, MODULES, type ModuleEntry } from '../data/modules';
 import { findRegion } from '../data/regions';
 import { withRegion } from '../lib/regionNav';
 import { usePrefs } from '../state/prefs';
+import { DynamicServicePage } from './DynamicServicePage';
 import { navForModule } from './nav';
+
+/** Map Floci / module service ids onto adapter catalog keys. */
+const CATALOG_KEYS: Record<string, string> = {
+  s3: 's3',
+  sqs: 'sqs',
+  sns: 'sns',
+  dynamodb: 'dynamodb',
+  iam: 'iam',
+  ssm: 'ssm',
+  secretsmanager: 'secretsmanager',
+  kms: 'kms',
+  lambda: 'lambda',
+  logs: 'logs',
+  cloudwatch: 'logs',
+  events: 'events',
+  cloudformation: 'cloudformation',
+  ecr: 'ecr',
+  stepfunctions: 'stepfunctions',
+  route53: 'route53',
+  acm: 'acm',
+  ses: 'ses',
+  email: 'ses',
+  kinesis: 'kinesis',
+  efs: 'efs',
+  ec2: 'ec2',
+  ecs: 'ecs',
+  rds: 'rds',
+  'cognito-idp': 'cognito',
+  cognito: 'cognito',
+  scheduler: 'scheduler',
+  'service-quotas': 'service-quotas',
+};
+
+function catalogKeyFor(mod: ModuleEntry): string | null {
+  if (!mod.flociService) return null;
+  if (CATALOG_KEYS[mod.flociService]) return CATALOG_KEYS[mod.flociService];
+  const base = mod.flociService.split('-')[0];
+  return CATALOG_KEYS[base] ?? CATALOG_KEYS[mod.flociService] ?? null;
+}
+
 function fidelityLabel(mod: ModuleEntry): 'screenshot-matched' | 'documentation-matched' | 'approximate' {
   if (mod.route.startsWith('/console/s3/buckets')) return 'documentation-matched';
   if (mod.route.includes('/athena/query-editor') || mod.route.includes('/states/state-machines')) {
@@ -157,7 +198,25 @@ function StepFunctionsLanding() {
 
 function renderBody(mod: ModuleEntry, region: string, pathname: string) {
   if (pathname.startsWith('/console/athena/query-editor')) return <AthenaEditor />;
-  if (pathname.startsWith('/console/states/state-machines')) return <StepFunctionsLanding />;
+  if (pathname.startsWith('/console/states/state-machines')) {
+    return (
+      <SpaceBetween size="l">
+        <StepFunctionsLanding />
+        <DynamicServicePage serviceKey="stepfunctions" region={region} title="State machines" description={mod.screens.join(' · ')} />
+      </SpaceBetween>
+    );
+  }
+  const key = catalogKeyFor(mod);
+  if (key) {
+    return (
+      <DynamicServicePage
+        serviceKey={key}
+        region={region}
+        title={mod.name}
+        description={mod.screens.join(' · ')}
+      />
+    );
+  }
   return <GenericLanding mod={mod} region={region} />;
 }
 
