@@ -12,7 +12,11 @@
     "dev:api": "npm --prefix server run dev",
     "server": "npm --prefix server start",
     "check:manifest": "node scripts/gen-manifest.mjs && node scripts/check-manifest.mjs",
-    "gen:manifest": "node scripts/gen-manifest.mjs"
+    "gen:manifest": "node scripts/gen-manifest.mjs",
+    "floci:up": "wsl -e bash /mnt/c/Users/conta/Desktop/FlociXAWS/scripts/start-floci.sh",
+    "floci:down": "wsl -e docker rm -f floci",
+    "test:services": "node scripts/test-floci-services.mjs",
+    "dev:all": "echo Start Floci (npm run floci:up), adapter (FLOCI_ENDPOINT_URL=http://localhost:4566 npm run server), and UI (npm run dev) in three terminals"
   },
   "dependencies": {
     "@cloudscape-design/board-components": "^3.0.252",

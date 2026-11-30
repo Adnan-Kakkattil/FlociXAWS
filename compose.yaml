@@ -7,15 +7,13 @@ services:
     environment:
       FLOCI_BASE_URL: http://localhost:4566
       AWS_DEFAULT_REGION: ap-south-1
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-      - floci-data:/var/lib/floci
+    # Mount the Docker socket only when you need Docker-backed services
+    # (Lambda containers, RDS, EC2, ECS, EKS, etc.):
+    # volumes:
+    #   - /var/run/docker.sock:/var/run/docker.sock
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:4566/_floci/health"]
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4566/_floci/health || exit 1"]
       interval: 5s
       timeout: 5s
       retries: 30
       start_period: 20s
-
-volumes:
-  floci-data:
