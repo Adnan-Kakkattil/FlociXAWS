@@ -1,0 +1,152 @@
+{
+  "project": "FlociXAWS exact AWS Console visual fidelity pack",
+  "purpose": "Provide every official asset and reference needed so the local lab looks and feels like the real signed-in AWS Management Console (light mode, ap-south-1 / Asia Pacific Mumbai).",
+  "current_substitutions": {
+    "aws_wordmark": "Hand-drawn placeholder in src/components/Icons.tsx AwsWordmark — not official lettering/smile",
+    "service_icons": "ALL services use labeled colored square tiles (src/data/iconManifest.ts). exact=false for every ID.",
+    "fonts": "Amazon Ember not bundled; stack falls back to Open Sans / Arial",
+    "utility_icons": "Custom monochrome SVGs — close but not the console sprite set",
+    "home_widgets": "Health/Cost/Security/Trusted Advisor/announcements/blog use Sample data or unavailable states",
+    "deep_service_uis": "Only S3 has a dedicated object browser. Other wired services use dynamic Cloudscape list+create forms (functional, not screenshot-matched)",
+    "favicon": "Vite default favicon.svg"
+  },
+  "what_you_should_provide": {
+    "A_brand": {
+      "required": true,
+      "items": [
+        {
+          "id": "aws-console-wordmark",
+          "need": "Official AWS console header wordmark SVG (white on dark navy), with smile",
+          "format": "svg",
+          "drop_path": "src/assets/brand/aws-wordmark.svg",
+          "notes": "Accessible name stays Console Home"
+        },
+        {
+          "id": "favicon",
+          "need": "AWS console favicon (ico or svg)",
+          "format": "ico|svg",
+          "drop_path": "public/favicon.svg"
+        },
+        {
+          "id": "amazon-ember",
+          "need": "Amazon Ember font files if you are licensed to use them locally for this lab",
+          "format": "woff2",
+          "drop_path": "src/assets/fonts/",
+          "files_wanted": ["AmazonEmber_Rg.woff2", "AmazonEmber_Bd.woff2", "AmazonEmber_Lt.woff2"],
+          "fallback_if_unavailable": "Keep Arial/Open Sans and document the substitution"
+        }
+      ]
+    },
+    "B_service_artwork": {
+      "required": true,
+      "source_preference": [
+        "Exact SVG scraped/exported from the real AWS Console service picker / recently visited (best)",
+        "Official Architecture Icons ZIP from https://aws.amazon.com/architecture/icons/ (good)",
+        "PNG is acceptable only if SVG cannot be obtained; keep native colors and square aspect"
+      ],
+      "drop_path_pattern": "src/assets/services/<serviceId>.svg",
+      "size_targets": {
+        "list_and_search": "24x24",
+        "service_header": "32x32",
+        "recently_visited": "24x24"
+      },
+      "service_ids_needed": [
+        "s3", "ec2", "lambda", "iam", "vpc", "rds", "dynamodb", "sqs", "sns", "kms",
+        "ecs", "eks", "ecr", "ssm", "acm", "cloudwatch", "cloudformation", "cloudfront",
+        "route53", "apigateway", "eventbridge", "stepfunctions", "secretsmanager", "cognito",
+        "organizations", "bedrock", "sagemaker", "athena", "glue", "emr", "redshift",
+        "opensearch", "kinesis", "firehose", "efs", "backup", "transfer", "datasync",
+        "elasticache", "neptune", "docdb", "memorydb", "dms", "lightsail", "batch",
+        "elasticbeanstalk", "elb", "cloudmap", "appsync", "globalaccelerator", "msk",
+        "ses", "iot", "mq", "connect", "guardduty", "securityhub", "waf", "macie",
+        "inspector", "detective", "cloudhsm", "networkfirewall", "signer", "verifiedpermissions",
+        "paymentcryptography", "config", "cloudtrail", "xray", "prometheus", "mwaa",
+        "lakeformation", "quicksight", "textract", "transcribe", "comprehend", "rekognition",
+        "translate", "codebuild", "codedeploy", "codepipeline", "codeartifact", "swf",
+        "servicecatalog", "servicequotas", "resourceexplorer", "fis", "controltower",
+        "billing", "budgets", "costexplorer", "marketplace", "account", "ram", "sso",
+        "accessanalyzer", "scheduler", "pipes", "s3vectors", "s3tables", "apprunner",
+        "activate", "usernotifications", "globalview"
+      ],
+      "also_accept": "One Architecture Icons Asset Pack ZIP; I will extract and map filenames to serviceIds"
+    },
+    "C_screenshots_for_exact_layout": {
+      "required": true,
+      "viewport_widths_px": [1440, 1024, 390],
+      "mode": "light",
+      "region_label": "Asia Pacific (Mumbai)",
+      "region_code": "ap-south-1",
+      "capture_each": [
+        "Console Home — full page with all default widgets, Agent Toolkit banner visible and dismissed",
+        "Global header — Services mega-menu open on All services",
+        "Global header — Search results for 's3'",
+        "Global header — Region menu open",
+        "Global header — Account menu open",
+        "S3 — Buckets empty state",
+        "S3 — Buckets populated",
+        "S3 — Create bucket wizard (every step)",
+        "S3 — Bucket objects browser with prefixes",
+        "S3 — Upload modal",
+        "S3 — Object details / Properties / Permissions / Management tabs",
+        "EC2 — Instances list + selected instance detail pane + Launch instance wizard steps",
+        "Lambda — Functions list + Create function + Code/Test tabs",
+        "DynamoDB — Tables + Create table + Explore items",
+        "IAM — Dashboard + Users + Create user + Roles + Policies JSON editor",
+        "SQS — Queues + Create queue + Send and receive messages",
+        "SNS — Topics + Create topic + Publish",
+        "CloudWatch — Log groups + Log events",
+        "EventBridge — Buses + Rules",
+        "Step Functions — State machines list + designer/graph + execution",
+        "Athena — Query editor with left catalog",
+        "RDS — Databases + Create database wizard",
+        "ECS — Clusters",
+        "ECR — Repositories",
+        "Billing Cost Explorer chart page",
+        "Any other module you want pixel-matched first"
+      ],
+      "drop_path": "docs/references/screenshots/<service>/<viewport>/<name>.png",
+      "per_screenshot_sidecar_json": {
+        "file": "same name .json",
+        "fields": [
+          "url",
+          "viewport",
+          "breadcrumbs",
+          "sidebar_groups_in_order",
+          "page_title",
+          "primary_actions",
+          "secondary_actions",
+          "table_columns_in_order",
+          "tabs",
+          "form_sections_field_order_defaults",
+          "empty_state_copy"
+        ]
+      }
+    },
+    "D_optional_but_high_value": {
+      "console_css_tokens": "Any exported Cloudscape / console token values that differ from stock @cloudscape-design (header height, navy hex, link blue, focus ring)",
+      "header_utility_sprite": "Official Services/Search/CloudShell/Bell/Help/Settings/More icons if different from our set",
+      "home_widget_fixtures": "Real-looking (sanitized) Recently visited order + artwork mapping from your account",
+      "floci_version_note": "Confirm Floci tag to pin (currently latest → 2.6.0)"
+    }
+  },
+  "priority_order": [
+    "1. AWS wordmark SVG",
+    "2. Architecture Icons pack OR per-service SVGs for the 20 live-tested services first",
+    "3. Console Home + S3 screenshots at 1440/1024/390",
+    "4. EC2, Lambda, DynamoDB, IAM, SQS screenshots",
+    "5. Remaining service screenshots + fonts if licensed"
+  ],
+  "how_to_deliver": {
+    "option_1": "Drop files into the drop_path folders in this repo and tell me 'assets ready'",
+    "option_2": "Zip everything and place at docs/references/aws-fidelity-pack.zip",
+    "option_3": "Paste/upload assets in chat; I will place them and wire the manifest",
+    "after_delivery_i_will": [
+      "Replace AwsWordmark and favicon",
+      "Flip iconManifest exact=true per bundled SVG",
+      "Rebuild Recently visited / search / services menu artwork",
+      "Pixel-tune header, home widgets, and each screenshot-matched service form",
+      "Commit and push after each asset batch"
+    ]
+  },
+  "legal_note": "Only provide assets you are allowed to use in this local learning lab. Prefer official Architecture Icons and your own console screenshots. Do not share account secrets, real ARNs with sensitive data, or live credentials."
+}
