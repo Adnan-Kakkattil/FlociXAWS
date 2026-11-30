@@ -1,31 +1,34 @@
 # FlociXAWS
 
-A local learning console that reproduces the AWS Management Console Home experience, backed by a local [Floci](https://github.com/floci-io/floci) instance.
+Local AWS Management Console learning lab backed by [Floci](https://github.com/floci-io/floci).
 
-Stack: React + TypeScript (Vite), Cloudscape Design System, `@cloudscape-design/board-components`.
-
-## Run
+## Quick start
 
 ```bash
 npm install
-npm run dev          # http://localhost:5173
-npm run build        # type-check + production build
-node scripts/screenshots.mjs   # 1440 / 1024 / 390 screenshots into docs/screenshots
+npm --prefix server install
+npm run check:manifest
+# Terminal A — Floci adapter (never talks to public AWS)
+set FLOCI_ENDPOINT_URL=http://localhost:4566
+npm run server
+# Terminal B — UI
+npm run dev
 ```
 
-## Status
+Open http://localhost:5173/console/home?region=ap-south-1
 
-| Area | State |
+## Scope
+
+- **138 modules** across **13** Floci categories (see `docs/coverage-matrix.md`)
+- Console Home shell preserved (header, search, favorites, widget board, region, account)
+- S3 learning flow: Buckets ? Create ? Objects ? Upload via `server/adapters/s3.js`
+- Nested capabilities (S3 Vectors/Tables, DynamoDB Streams, EC2 Instance Connect, …) resolve to the correct parent workspace
+
+## Scripts
+
+| Command | Purpose |
 | --- | --- |
-| Global header (brand, Services menu, Alt+S search, utilities, region, account) | Done (UI) |
-| Console Home widget board (drag, resize, add/remove, reset, persisted) | Done |
-| Service catalog (70 services, aliases, categories), Recently visited, Favorites | Done |
-| All services page and unsupported-service pages | Done |
-| Backend adapter and S3 workflow against Floci | Next |
-
-## Known asset gaps
-
-- The supplied AWS wordmark SVG is not bundled; `AwsWordmark` in `src/components/Icons.tsx` is a placeholder (accessible name is still "Console Home").
-- No official service SVGs are bundled. Every service uses a labeled category-color tile (`src/data/iconManifest.ts` records each substitution). Drop SVGs into `src/assets/services/<id>.svg` to replace them.
-- Amazon Ember is not bundled; the font stack falls back to Open Sans / Arial.
-- Billing, Health, Security, Trusted Advisor, announcements and blog widgets show labeled sample or unavailable states.
+| `npm run dev` | Vite UI with `/api` proxy to the adapter |
+| `npm run server` | Floci backend adapter on :8787 |
+| `npm run check:manifest` | Assert 138 modules / 13 categories |
+| `npm run build` | Type-check + production build |

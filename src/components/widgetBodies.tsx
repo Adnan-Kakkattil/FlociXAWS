@@ -1,7 +1,9 @@
 import { Badge, Box, Link as CsLink, SpaceBetween, StatusIndicator } from '@cloudscape-design/components';
 import { Link, useNavigate } from 'react-router-dom';
+import { MODULES } from '../data/modules';
 import { SERVICE_BY_ID } from '../data/services';
 import type { WidgetId } from '../data/widgets';
+import { withRegion } from '../lib/regionNav';
 import { usePrefs } from '../state/prefs';
 import { ServiceIcon } from './ServiceIcon';
 
@@ -14,25 +16,28 @@ function Sample({ children }: { children?: React.ReactNode }) {
 }
 
 function RecentlyVisited() {
-  const { recent, markVisited } = usePrefs();
+  const { recent, markVisited, region } = usePrefs();
   const navigate = useNavigate();
   return (
     <ul className="rv-list">
       {recent.map((id) => {
+        const mod = MODULES.find((m) => m.flociService === id || m.flociService?.startsWith(id));
         const svc = SERVICE_BY_ID[id];
-        if (!svc) return null;
+        const label = mod?.name ?? svc?.name;
+        if (!label) return null;
+        const href = withRegion(mod?.route ?? `/console/${id}`, region);
         return (
           <li key={id}>
             <ServiceIcon serviceId={id} size={24} />
             <a
-              href={`/service/${id}`}
+              href={href}
               onClick={(e) => {
                 e.preventDefault();
                 markVisited(id);
-                navigate(`/service/${id}`);
+                navigate(href);
               }}
             >
-              {svc.name}
+              {label}
             </a>
           </li>
         );
@@ -46,11 +51,11 @@ function GetStarted() {
     <SpaceBetween size="s">
       <Box>Follow the local learning flow against your running Floci instance.</Box>
       <ol className="steps">
-        <li><Link to="/service/s3">Open S3</Link> from the Services menu or press <kbd>Alt+S</kbd>.</li>
+        <li><Link to="/console/s3/buckets?region=ap-south-1">Open S3</Link> from the Services menu or press <kbd>Alt+S</kbd>.</li>
         <li>Create a bucket, then upload an object.</li>
         <li>Refresh the page: the bucket is still there because it lives in Floci.</li>
       </ol>
-      <Link to="/services">Browse all services</Link>
+      <Link to="/console/services?region=ap-south-1">Browse all services</Link>
     </SpaceBetween>
   );
 }

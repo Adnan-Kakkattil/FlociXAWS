@@ -128,10 +128,10 @@ export function Home() {
   return (
     <ConsoleLayout
       navItems={[
-        { type: 'link', text: 'Console Home', href: '/' },
-        { type: 'link', text: 'All services', href: '/services' },
+        { type: 'link', text: 'Console Home', href: '/console/home' },
+        { type: 'link', text: 'All services', href: '/console/services' },
       ]}
-      crumbs={[{ text: 'Console Home', href: '/' }]}
+      crumbs={[{ text: 'Console Home', href: '/console/home' }]}
       tools={<HomeHelp />}
       notifications={notifications}
       contentType="dashboard"
@@ -174,7 +174,7 @@ export function Home() {
                         item.data.id === 'recently-visited' ? (
                           <SpaceBetween direction="horizontal" size="xs" alignItems="center">
                             <CsLink variant="info" onFollow={openTools}>Info</CsLink>
-                            <Button variant="inline-link" onClick={() => navigate('/services')}>All services</Button>
+                            <Button variant="inline-link" onClick={() => navigate('/console/services')}>All services</Button>
                           </SpaceBetween>
                         ) : undefined
                       }

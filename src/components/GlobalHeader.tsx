@@ -121,7 +121,7 @@ export function GlobalHeader({ flociStatus, serviceId }: Props) {
   return (
     <header className="gh" id="global-header">
       <a className="skip-link" href="#main-content">Skip to main content</a>
-      <Link to="/" className="gh-brand" aria-label="Console Home">
+      <Link to="/console/home?region=ap-south-1" className="gh-brand" aria-label="Console Home">
         <AwsWordmark />
       </Link>
       <button type="button" className="gh-btn gh-icon gh-assistant" aria-label="AWS assistant" onClick={() => setAssistantOpen(true)}>

@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { searchServices } from '../data/services';
+import { searchModules } from '../data/modules';
+import { withRegion } from '../lib/regionNav';
 import { usePrefs } from '../state/prefs';
 import { SearchIcon, SparkleIcon } from './Icons';
 import { ServiceIcon } from './ServiceIcon';
@@ -13,11 +14,10 @@ export function SearchBox({ onAssistant }: { onAssistant: () => void }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const listId = useId();
   const navigate = useNavigate();
-  const { markVisited } = usePrefs();
+  const { markVisited, region } = usePrefs();
 
-  const results = useMemo(() => searchServices(query), [query]);
+  const results = useMemo(() => searchModules(query), [query]);
 
-  // Alt+S focuses search from anywhere.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.altKey && e.key.toLowerCase() === 's') {
@@ -38,9 +38,9 @@ export function SearchBox({ onAssistant }: { onAssistant: () => void }) {
     return () => document.removeEventListener('mousedown', onDown);
   }, []);
 
-  const choose = (id: string) => {
-    markVisited(id);
-    navigate(`/service/${id}`);
+  const choose = (route: string, serviceHint?: string | null) => {
+    if (serviceHint) markVisited(serviceHint.split('-')[0]);
+    navigate(withRegion(route, region));
     setOpen(false);
     setQuery('');
     inputRef.current?.blur();
@@ -56,7 +56,7 @@ export function SearchBox({ onAssistant }: { onAssistant: () => void }) {
       setActive((i) => Math.max(i - 1, 0));
     } else if (e.key === 'Enter' && open && results[active]) {
       e.preventDefault();
-      choose(results[active].id);
+      choose(results[active].route, results[active].flociService);
     } else if (e.key === 'Escape') {
       setOpen(false);
       inputRef.current?.focus();
@@ -93,10 +93,10 @@ export function SearchBox({ onAssistant }: { onAssistant: () => void }) {
       </button>
       {showList && (
         <ul id={listId} role="listbox" className="gh-results" aria-label="Search results">
-          {results.length === 0 && <li className="gh-empty" role="presentation">No services match “{query}”</li>}
-          {results.map((svc, i) => (
+          {results.length === 0 && <li className="gh-empty" role="presentation">No modules match “{query}”</li>}
+          {results.map((mod, i) => (
             <li
-              key={svc.id}
+              key={mod.id}
               id={`${listId}-${i}`}
               role="option"
               aria-selected={i === active}
@@ -104,13 +104,13 @@ export function SearchBox({ onAssistant }: { onAssistant: () => void }) {
               onMouseEnter={() => setActive(i)}
               onMouseDown={(e) => {
                 e.preventDefault();
-                choose(svc.id);
+                choose(mod.route, mod.flociService);
               }}
             >
-              <ServiceIcon serviceId={svc.id} />
+              <ServiceIcon serviceId={mod.flociService?.split('-')[0] ?? 's3'} />
               <span className="gh-res-text">
-                <strong>{svc.name}</strong>
-                <span>{svc.description}</span>
+                <strong>{mod.name}</strong>
+                <span>{mod.category} · {mod.screens[0]}</span>
               </span>
             </li>
           ))}

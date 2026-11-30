@@ -11,3 +11,15 @@
 .svc-card-head { display: inline-flex; align-items: center; gap: 8px; }
 kbd { font: 12px Arial, sans-serif; border: 1px solid #8d99a8; border-radius: 3px; padding: 0 4px; }
 main#main-content:focus { outline: none; }
+
+.athena-layout { display: grid; grid-template-columns: 240px 1fr; gap: 16px; min-height: 420px; }
+.athena-side { background: #fff; border: 1px solid #c6c6cd; border-radius: 8px; padding: 12px; }
+.athena-main { background: #fff; border: 1px solid #c6c6cd; border-radius: 8px; padding: 12px; }
+.code-editor {
+  width: 100%; box-sizing: border-box; font: 13px/18px Consolas, 'Courier New', monospace;
+  border: 1px solid #7d8998; border-radius: 4px; padding: 8px; resize: vertical; min-height: 180px;
+}
+.sfn-graph { background: #f8f8f8; border: 1px dashed #c6c6cd; border-radius: 8px; padding: 12px; }
+@media (max-width: 760px) {
+  .athena-layout { grid-template-columns: 1fr; }
+}
