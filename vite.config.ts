@@ -7,7 +7,9 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': {
-        target: 'http://localhost:8787',
+        // Prefer IPv4. On Windows, `localhost` can resolve to ::1 and the
+        // proxy then fails with AggregateError / ECONNREFUSED.
+        target: 'http://127.0.0.1:8787',
         changeOrigin: true,
       },
     },

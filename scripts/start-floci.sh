@@ -9,7 +9,7 @@ if docker ps -a --format '{{.Names}}' | grep -qx "$NAME"; then
 else
   docker run -d --name "$NAME" --restart unless-stopped \
     -p 4566:4566 \
-    -e FLOCI_BASE_URL=http://localhost:4566 \
+    -e FLOCI_BASE_URL=http://127.0.0.1:4566 \
     -e AWS_DEFAULT_REGION=ap-south-1 \
     "$IMAGE"
 fi

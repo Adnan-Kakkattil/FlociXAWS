@@ -9,7 +9,7 @@ Local AWS Management Console learning lab backed by [Floci](https://github.com/f
 npm run floci:up
 
 # 2) Backend adapter (PowerShell) — never calls public AWS
-$env:FLOCI_ENDPOINT_URL='http://localhost:4566'
+$env:FLOCI_ENDPOINT_URL='http://127.0.0.1:4566'
 $env:AWS_ACCESS_KEY_ID='test'
 $env:AWS_SECRET_ACCESS_KEY='test'
 $env:AWS_DEFAULT_REGION='ap-south-1'

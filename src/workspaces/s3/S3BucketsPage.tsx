@@ -39,7 +39,19 @@ function BucketList({ region }: { region: string }) {
       const data = await api<{ buckets: Bucket[] }>(`/api/s3/buckets?region=${encodeURIComponent(region)}`);
       setState({ kind: 'ready', buckets: data.buckets });
     } catch (e) {
-      setState({ kind: 'error', error: e instanceof ApiError ? e : new ApiError(String(e), 'BACKEND') });
+      const err = e instanceof ApiError
+        ? e
+        : new ApiError(
+            /AggregateError|ECONNREFUSED/i.test(String(e))
+              ? 'Cannot reach Floci. Run npm run floci:up, then retry.'
+              : String(e),
+            /AggregateError|ECONNREFUSED/i.test(String(e)) ? 'UNREACHABLE' : 'BACKEND',
+          );
+      if (err.message === 'AggregateError' || /AggregateError/i.test(err.message)) {
+        err.message = 'Cannot reach Floci. Run npm run floci:up, then retry.';
+        err.code = 'UNREACHABLE';
+      }
+      setState({ kind: 'error', error: err });
     }
   }, [region]);
 
