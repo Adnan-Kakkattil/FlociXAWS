@@ -10,6 +10,7 @@ import {
 } from '@aws-sdk/client-s3';
 import { config, assertConfigured } from '../config.js';
 import { isEnabled } from '../capabilities.js';
+import { normalizeError } from '../errors.js';
 
 function client(region) {
   assertConfigured();
@@ -23,6 +24,14 @@ function client(region) {
   });
 }
 
+async function call(fn) {
+  try {
+    return await fn();
+  } catch (err) {
+    throw normalizeError(err);
+  }
+}
+
 function unsupported(op) {
   const err = new Error(`S3 operation ${op} is not enabled for this Floci build.`);
   err.code = 'UNSUPPORTED';
@@ -31,76 +40,90 @@ function unsupported(op) {
 
 export async function listBuckets(region) {
   if (!isEnabled('s3', 'ListBuckets')) unsupported('ListBuckets');
-  const out = await client(region).send(new ListBucketsCommand({}));
-  return { buckets: out.Buckets ?? [] };
+  return call(async () => {
+    const out = await client(region).send(new ListBucketsCommand({}));
+    return { buckets: out.Buckets ?? [] };
+  });
 }
 
 export async function createBucket(name, region) {
   if (!isEnabled('s3', 'CreateBucket')) unsupported('CreateBucket');
-  const r = region || config.region;
-  const input = { Bucket: name };
-  if (r !== 'us-east-1') {
-    input.CreateBucketConfiguration = { LocationConstraint: r };
-  }
-  await client(r).send(new CreateBucketCommand(input));
-  return { name, region: r };
+  return call(async () => {
+    const r = region || config.region;
+    const input = { Bucket: name };
+    if (r !== 'us-east-1') {
+      input.CreateBucketConfiguration = { LocationConstraint: r };
+    }
+    await client(r).send(new CreateBucketCommand(input));
+    return { name, region: r };
+  });
 }
 
 export async function listObjects(bucket, region, prefix = '') {
   if (!isEnabled('s3', 'ListObjectsV2')) unsupported('ListObjectsV2');
-  const out = await client(region).send(
-    new ListObjectsV2Command({
-      Bucket: bucket,
-      Prefix: prefix || undefined,
-      Delimiter: '/',
-    }),
-  );
-  return {
-    objects: out.Contents ?? [],
-    commonPrefixes: (out.CommonPrefixes ?? []).map((p) => p.Prefix).filter(Boolean),
-  };
+  return call(async () => {
+    const out = await client(region).send(
+      new ListObjectsV2Command({
+        Bucket: bucket,
+        Prefix: prefix || undefined,
+        Delimiter: '/',
+      }),
+    );
+    return {
+      objects: out.Contents ?? [],
+      commonPrefixes: (out.CommonPrefixes ?? []).map((p) => p.Prefix).filter(Boolean),
+    };
+  });
 }
 
 export async function putObject(bucket, region, { key, body, contentType }) {
   if (!isEnabled('s3', 'PutObject')) unsupported('PutObject');
-  const bytes = Buffer.from(body);
-  await client(region).send(
-    new PutObjectCommand({
-      Bucket: bucket,
-      Key: key,
-      Body: bytes,
-      ContentType: contentType || 'application/octet-stream',
-    }),
-  );
-  return { bucket, key, size: bytes.length };
+  return call(async () => {
+    const bytes = Buffer.from(body);
+    await client(region).send(
+      new PutObjectCommand({
+        Bucket: bucket,
+        Key: key,
+        Body: bytes,
+        ContentType: contentType || 'application/octet-stream',
+      }),
+    );
+    return { bucket, key, size: bytes.length };
+  });
 }
 
 export async function headObject(bucket, region, key) {
   if (!isEnabled('s3', 'HeadObject')) unsupported('HeadObject');
-  const out = await client(region).send(new HeadObjectCommand({ Bucket: bucket, Key: key }));
-  return {
-    key,
-    contentType: out.ContentType,
-    contentLength: out.ContentLength,
-    lastModified: out.LastModified,
-    eTag: out.ETag,
-  };
+  return call(async () => {
+    const out = await client(region).send(new HeadObjectCommand({ Bucket: bucket, Key: key }));
+    return {
+      key,
+      contentType: out.ContentType,
+      contentLength: out.ContentLength,
+      lastModified: out.LastModified,
+      eTag: out.ETag,
+    };
+  });
 }
 
 export async function getObjectText(bucket, region, key) {
   if (!isEnabled('s3', 'GetObject')) unsupported('GetObject');
-  const out = await client(region).send(new GetObjectCommand({ Bucket: bucket, Key: key }));
-  const bytes = await out.Body.transformToByteArray();
-  return {
-    key,
-    contentType: out.ContentType,
-    contentLength: out.ContentLength,
-    bodyBase64: Buffer.from(bytes).toString('base64'),
-  };
+  return call(async () => {
+    const out = await client(region).send(new GetObjectCommand({ Bucket: bucket, Key: key }));
+    const bytes = await out.Body.transformToByteArray();
+    return {
+      key,
+      contentType: out.ContentType,
+      contentLength: out.ContentLength,
+      bodyBase64: Buffer.from(bytes).toString('base64'),
+    };
+  });
 }
 
 export async function deleteObject(bucket, region, key) {
   if (!isEnabled('s3', 'DeleteObject')) unsupported('DeleteObject');
-  await client(region).send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
-  return { deleted: true, key };
+  return call(async () => {
+    await client(region).send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
+    return { deleted: true, key };
+  });
 }

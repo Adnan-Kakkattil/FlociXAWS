@@ -26,6 +26,7 @@ import { ListServicesCommand, ServiceQuotasClient } from '@aws-sdk/client-servic
 import { STSClient, GetCallerIdentityCommand } from '@aws-sdk/client-sts';
 import JSZip from 'jszip';
 import { clientOpts, s3Opts } from '../awsClient.js';
+import { normalizeError } from '../errors.js';
 import { CATALOG } from './catalog.js';
 
 async function zip() {
@@ -389,7 +390,11 @@ export async function runService(service, action, region, body) {
     err.code = 'UNSUPPORTED';
     throw err;
   }
-  return fn(region, body);
+  try {
+    return await fn(region, body);
+  } catch (err) {
+    throw normalizeError(err);
+  }
 }
 
 export function listCatalog() {

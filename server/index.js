@@ -2,28 +2,13 @@ import cors from 'cors';
 import express from 'express';
 import { CAPABILITIES } from './capabilities.js';
 import { config } from './config.js';
+import { sendError } from './errors.js';
 import * as s3 from './adapters/s3.js';
 import { listCatalog, probeCaller, runService } from './adapters/handlers.js';
 
 const app = express();
 app.use(cors());
 app.use(express.json({ limit: '25mb' }));
-
-function sendError(res, err) {
-  const code = err.code || err.Code || err.name || 'BACKEND';
-  const status =
-    code === 'UNCONFIGURED' ? 503
-      : code === 'UNREACHABLE' ? 503
-        : code === 'UNSUPPORTED' ? 501
-          : code === 'VALIDATION' ? 400
-            : code === 'NotFound' || code === 'NoSuchBucket' || code === 'NoSuchKey' || code === 'ResourceNotFoundException' ? 404
-              : err.$metadata?.httpStatusCode || 500;
-  res.status(status).json({
-    error: err.message || String(err),
-    code: ['NoSuchBucket', 'NoSuchKey', 'ResourceNotFoundException', 'NotFound'].includes(code) ? 'NOT_FOUND' : code,
-    details: err.Code || err.name || undefined,
-  });
-}
 
 async function flociHealth() {
   if (!config.endpoint) return null;

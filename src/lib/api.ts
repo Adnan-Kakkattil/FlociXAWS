@@ -42,9 +42,26 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   };
 
   if (!res.ok) {
+    const rawCode = String(body.code ?? 'BACKEND');
+    const code: ApiErrorCode =
+      rawCode === 'ECONNREFUSED' || rawCode === 'AggregateError' || rawCode === 'ETIMEDOUT' || rawCode === 'UNREACHABLE'
+        ? 'UNREACHABLE'
+        : rawCode === 'UNCONFIGURED'
+          ? 'UNCONFIGURED'
+          : rawCode === 'UNSUPPORTED'
+            ? 'UNSUPPORTED'
+            : rawCode === 'VALIDATION'
+              ? 'VALIDATION'
+              : rawCode === 'NOT_FOUND' || rawCode === 'ACCESS_DENIED'
+                ? (rawCode as ApiErrorCode)
+                : 'BACKEND';
     throw new ApiError(
-      body.error ?? `Request failed (${res.status})`,
-      body.code ?? 'BACKEND',
+      body.error && body.error !== 'AggregateError'
+        ? body.error
+        : code === 'UNREACHABLE'
+          ? 'Cannot reach Floci. Run npm run floci:up and retry.'
+          : (body.error ?? `Request failed (${res.status})`),
+      code,
       res.status,
       body.details,
     );

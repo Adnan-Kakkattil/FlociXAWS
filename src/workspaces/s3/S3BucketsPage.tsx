@@ -96,8 +96,17 @@ function BucketList({ region }: { region: string }) {
           header={state.error.code === 'UNREACHABLE' || state.error.code === 'UNCONFIGURED'
             ? 'Cannot reach Floci'
             : 'Could not list buckets'}
+          action={
+            <Button onClick={() => void load()}>Retry</Button>
+          }
         >
           {state.error.message}
+          {(state.error.code === 'UNREACHABLE' || state.error.code === 'UNCONFIGURED') && (
+            <Box variant="p" margin={{ top: 's' }}>
+              Start Floci with <code>npm run floci:up</code>, keep the adapter running with{' '}
+              <code>FLOCI_ENDPOINT_URL=http://localhost:4566</code>, then retry. Requests never go to public AWS.
+            </Box>
+          )}
         </Alert>
       )}
 
