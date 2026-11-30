@@ -172,7 +172,8 @@ export function Home() {
                       variant="h2"
                       actions={
                         item.data.id === 'recently-visited' ? (
-                          <SpaceBetween direction="horizontal" size="xs">
+                          <SpaceBetween direction="horizontal" size="xs" alignItems="center">
+                            <CsLink variant="info" onFollow={openTools}>Info</CsLink>
                             <Button variant="inline-link" onClick={() => navigate('/services')}>All services</Button>
                           </SpaceBetween>
                         ) : undefined

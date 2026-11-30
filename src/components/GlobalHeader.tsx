@@ -124,7 +124,7 @@ export function GlobalHeader({ flociStatus, serviceId }: Props) {
       <Link to="/" className="gh-brand" aria-label="Console Home">
         <AwsWordmark />
       </Link>
-      <button type="button" className="gh-btn gh-icon" aria-label="AWS assistant" onClick={() => setAssistantOpen(true)}>
+      <button type="button" className="gh-btn gh-icon gh-assistant" aria-label="AWS assistant" onClick={() => setAssistantOpen(true)}>
         <SparkleIcon />
       </button>
       <Popover label="Services" trigger={<><GridIcon /><span className="gh-label">Services</span></>} panelClassName="gh-wide">

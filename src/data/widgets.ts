@@ -14,8 +14,8 @@ export interface WidgetDef {
 
 /** Order here is the initial reading order. */
 export const WIDGETS: WidgetDef[] = [
-  { id: 'recently-visited', title: 'Recently visited', description: 'Services you opened most recently.', defaultColumnSpan: 2, defaultRowSpan: 5, minColumnSpan: 1, minRowSpan: 3 },
-  { id: 'get-started', title: 'Get started', description: 'Shortcuts into the local learning flow.', defaultColumnSpan: 2, defaultRowSpan: 5, minColumnSpan: 1, minRowSpan: 3 },
+  { id: 'recently-visited', title: 'Recently visited', description: 'Services you opened most recently.', defaultColumnSpan: 2, defaultRowSpan: 4, minColumnSpan: 1, minRowSpan: 3 },
+  { id: 'get-started', title: 'Get started', description: 'Shortcuts into the local learning flow.', defaultColumnSpan: 2, defaultRowSpan: 4, minColumnSpan: 1, minRowSpan: 3 },
   { id: 'health', title: 'AWS Health', description: 'Open issues and scheduled changes.', defaultColumnSpan: 1, defaultRowSpan: 4, minColumnSpan: 1, minRowSpan: 3 },
   { id: 'cost', title: 'Cost and usage', description: 'Month-to-date cost and forecast.', defaultColumnSpan: 1, defaultRowSpan: 4, minColumnSpan: 1, minRowSpan: 3 },
   { id: 'solutions', title: 'Solutions', description: 'Ready-made solution guides.', defaultColumnSpan: 2, defaultRowSpan: 4, minColumnSpan: 1, minRowSpan: 3 },
