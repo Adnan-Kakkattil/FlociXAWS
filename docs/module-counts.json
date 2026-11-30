@@ -1,0 +1,19 @@
+{
+  "categories": 13,
+  "modules": 138,
+  "counts": {
+    "Storage": 8,
+    "Databases": 11,
+    "Compute": 10,
+    "Containers": 3,
+    "Networking & APIs": 12,
+    "Messaging & Events": 13,
+    "Identity": 9,
+    "Security & Secrets": 15,
+    "Observability": 8,
+    "Analytics": 14,
+    "AI & ML": 9,
+    "Developer Tools": 20,
+    "Cost & Billing": 6
+  }
+}
